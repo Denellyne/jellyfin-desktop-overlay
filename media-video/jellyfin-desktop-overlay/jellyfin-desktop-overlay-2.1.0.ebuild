@@ -58,18 +58,17 @@ src_configure(){
 }
 
 src_install(){
-	default
 	cmake_src_install
 	DESKTOP_SRC="resources/meta/org.jellyfin.JellyfinDesktop.desktop"
 	APPDATA_SRC="resources/meta/org.jellyfin.JellyfinDesktop.appdata.xml"
 	ICON_SRC="resources/images/icon.svg"
-	insinto usr/share/applications
+	insinto /usr/share/applications
 	doins "${DESKTOP_SRC}"
 
-	insinto usr/share/metainfo
+	insinto /usr/share/metainfo
 	doins "${APPDATA_SRC}"
 
-	insinto usr/share/icons/hicolor/scalable/apps
+	insinto /usr/share/icons/hicolor/scalable/apps
 	doins "${ICON_SRC}"
 
 	echo "Installed desktop entry, icon, and appdata metadata."
