@@ -9,12 +9,13 @@ DESCRIPTION="Jellyfin Desktop Client"
 HOMEPAGE="https://github.com/jellyfin/jellyfin-desktop"
 # SRC_URI="https://github.com/jellyfin/jellyfin-desktop/archive/refs/tags/v2.1.0-pre1.tar.gz"
 EGIT_REPO_URI="https://github.com/jellyfin/jellyfin-desktop.git"
-EGIT_COMMIT="v2.1.0-pre1"
+# EGIT_COMMIT="v2.1.0-pre1"
 
 LICENSE="GPL-2"
 SLOT="0"
 KEYWORDS=""
 IUSE="test"
+REQUIRED_USE="|| ( X wayland )"
 RESTRICT="!test? ( test )"
 
 # PR="pre1"
@@ -27,16 +28,21 @@ DEPEND="
 	dev-libs/libgcrypt
 	media-libs/freetype:2
 	media-libs/fontconfig
-	media-libs/libsdl2
-	media-libs/libva
-	media-libs/mesa
+	media-libs/libsdl2[wayland?,X?]
+	media-libs/libva[wayland?,X?]
+	media-libs/mesa[wayland?]
 	net-libs/gnutls
-	dev-qt/qtbase:6[gui,widgets,xml]
+	dev-qt/qtbase:6[dbus,gui,widgets,xml,X?]
 	dev-qt/qtdeclarative:6
 	dev-qt/qtwebengine:6
-	dev-qt/qtwayland:6
-	x11-libs/libX11
-	x11-libs/libXrandr
+	wayland? (
+		dev-libs/wayland
+		dev-qt/qtwayland:6
+	)
+	X? (
+		x11-libs/libX11
+		x11-libs/libXrandr
+	)
 "
 RDEPEND="
 	${DEPEND}
@@ -50,6 +56,7 @@ BDEPEND="
 src_configure(){
 	local mycmakeargs=(
 		-DUSE_STATIC_MPVQT=ON
+		-DLINUX_X11POWER=$(usex X ON OFF)
 		-DCOVERAGE=$(usex test ON OFF)
 		-DTEST=$(usex test ON OFF)
 	)
