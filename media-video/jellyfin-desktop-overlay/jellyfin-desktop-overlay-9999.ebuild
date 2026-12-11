@@ -14,7 +14,7 @@ EGIT_REPO_URI="https://github.com/jellyfin/jellyfin-desktop.git"
 LICENSE="GPL-2"
 SLOT="0"
 KEYWORDS=""
-IUSE="test"
+IUSE="X wayland test"
 REQUIRED_USE="|| ( X wayland )"
 RESTRICT="!test? ( test )"
 
@@ -56,6 +56,8 @@ BDEPEND="
 src_configure(){
 	local mycmakeargs=(
 		-DUSE_STATIC_MPVQT=ON
+		-DCMAKE_DISABLE_FIND_PACKAGE_X11=$(usex X OFF ON)
+		-DUSE_X11XRANDR=$(usex X ON OFF)
 		-DLINUX_X11POWER=$(usex X ON OFF)
 		-DCOVERAGE=$(usex test ON OFF)
 		-DTEST=$(usex test ON OFF)
