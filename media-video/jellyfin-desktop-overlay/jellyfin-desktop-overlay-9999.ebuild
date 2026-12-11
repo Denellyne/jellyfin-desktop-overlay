@@ -9,6 +9,7 @@ DESCRIPTION="Jellyfin Desktop Client"
 HOMEPAGE="https://github.com/jellyfin/jellyfin-desktop"
 # SRC_URI="https://github.com/jellyfin/jellyfin-desktop/archive/refs/tags/v2.1.0-pre1.tar.gz"
 EGIT_REPO_URI="https://github.com/jellyfin/jellyfin-desktop.git"
+EGIT_SUBMODULES=( '*' )
 # EGIT_COMMIT="v2.1.0-pre1"
 
 LICENSE="GPL-2"
@@ -52,7 +53,25 @@ BDEPEND="
 	>=dev-build/cmake-3.10
 	dev-vcs/git
 "
+src_prepare() {
+	cmake_src_prepare
 
+	if ! use X; then
+		# Remove hardcoded X11/XRandR flags and X11 display manager sources on Wayland-only
+		find . -name "CMakeLists.txt" -exec sed -i \
+			-e 's/find_package(X11 REQUIRED)/find_package(X11)/g' \
+			-e 's/-DUSE_X11XRANDR//g' \
+			-e '/DisplayManagerX11/d' \
+			{} + || die
+
+		# Guard QX11Application when dev-qt/qtbase:6 is built with -X
+		if [[ -f external/mpvqt/src/mpvrenderer.cpp ]]; then
+			sed -i \
+				-e 's/qGuiApp->nativeInterface<QNativeInterface::QX11Application>()->display()/nullptr/g' \
+				external/mpvqt/src/mpvrenderer.cpp || die
+		fi
+	fi
+}
 src_configure(){
 	local mycmakeargs=(
 		-DUSE_STATIC_MPVQT=ON
